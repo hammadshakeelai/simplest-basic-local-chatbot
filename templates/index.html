@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Button Example</title>
+</head>
+<body>
+
+    <!-- The Button -->
+    <button onclick="callPython()">Run Python</button>
+
+    <!-- Where the output will appear below the button -->
+    <p id="output"></p>
+
+    <script>
+        async function callPython() {
+            // Send a request to your Python route
+            const response = await fetch("/run-script", { method: "POST" });
+            const data = await response.json();
+
+            // Display the Python result below the button
+            document.getElementById("output").innerText = data.output;
+        }
+    </script>
+
+</body>
+</html>
