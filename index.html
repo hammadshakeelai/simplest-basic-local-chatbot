@@ -1,8 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Python Button Example</title>
+    <!-- Load PyScript -->
+    <link rel="stylesheet" href="https://pyscript.net">
+    <script type="module" src="https://pyscript.net"></script>
+</head>
+<body>
+
+    <!-- The Button -->
+    <button py-click="run_python">Click Me</button>
+
+    <!-- Where Python will print below the button -->
+    <p id="output"></p>
+
+    <!-- Your Python Code -->
+    <script type="py">
+        from pyscript import document
+
+        def run_python(event):
+            # Your Python logic here
+            result = "Hello from Python!"
+            
+            # Display it below the button
+            output_div = document.querySelector("#output")
+            output_div.innerText = result
+    </script>
+
+</body>
+</html>
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- Load PyScript 2026.7.3 --
+    <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+
+    </head>
     <body>
         <textarea rows="4" cols="40" name="prompt" id="prompt" placeholder="Type your prompt..." style="resize: none;"></textarea>
         <button name="processprompt" id="processprompt">Process Prompt</button>
-        <div id="output"></div>
+        <div id="response"></div>
     </body>
-</html>
+</html> -->
