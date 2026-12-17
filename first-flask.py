@@ -4,6 +4,6 @@ app = Flask(__name__)
 @app.route('/')
 
 def html():
-    return '<h1>Hello, World!</h1>'
+    return '<h1>Salaam o Alaikoooooooooooom!</h1>'
 
 app.run(debug=True, port=5000)
