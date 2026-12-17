@@ -1,20 +1,22 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Python in HTML</title>
     <!-- Load PyScript 2026.7.3 -->
-    <link rel="stylesheet" href="https://pyscript.net/releases/2026.7.3/core.css" />
-    <script type="module" src="https://pyscript.net/releases/2026.7.3/core.js"></script>
+    <link rel="stylesheet" href="./core.css" />
+    <script type="module" src="./core.js"></script>
 
 </head>
 <body>
-    <!-- button -->
-    <button py-click="myfunc">Press Button</button>
+    <!-- buton -->
+    <button py-click="myfunc">Click Me</button>
 
-    <!-- response -->
-    <p id="response"></p>
+    <!-- Where the output will appear -->
+    <p id="output"></p>
 
-    <!-- Python Code -->
+    <!-- Your Python Code -->
     <script type="py">
         from pyscript import document
 
@@ -22,8 +24,8 @@
             # Print to the browser's developer console
             print("Button was pressed!")
             # Display text directly on the webpage
-            response_p = document.querySelector("#response")
-            response_p.innerText = "Hello from Python!"
+            output_div = document.querySelector("#output")
+            output_div.innerText = "Hello from Python!"
     </script>
 </body>
 </html>
