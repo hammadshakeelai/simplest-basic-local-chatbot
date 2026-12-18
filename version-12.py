@@ -11,8 +11,6 @@ load_dotenv()
 
 # 2. Fetch the API key
 API_KEY = os.getenv("GEMINI_API_KEY")
-
-# API_KEY = "AQ.Ab8RN6J12r4X6_WfI8uT-NKgThotdRHCau0HcYFu-ytanlFpVA"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 MODEL = "gemini-3.5-flash-lite"
 
