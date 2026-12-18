@@ -2,12 +2,21 @@ from flask import Flask, request
 import requests, json
 import sys
 import io
+import os
+import requests
+from dotenv import load_dotenv
 
-API_KEY = "AQ.Ab8RN6J12r4X6_WfI8uT-NKgThotdRHCau0HcYFu-ytanlFpVA"
+# 1. Load variables from .env into the environment
+load_dotenv()
+
+# 2. Fetch the API key
+API_KEY = os.getenv("GEMINI_API_KEY")
+
+# API_KEY = "AQ.Ab8RN6J12r4X6_WfI8uT-NKgThotdRHCau0HcYFu-ytanlFpVA"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 MODEL = "gemini-3.5-flash-lite"
 
-def ask_model(system_prompt, user_prompt="return some text and some python code", temperature=0.2):
+def ask_model(system_prompt, user_prompt="return some text and some python code, both must", temperature=0.2):
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
@@ -104,7 +113,7 @@ def run_this(code):
         sys.stdout = old_stdout
 ###############################################################
 app = Flask(__name__)
-
+my_list = []
 @app.route("/")
 def home():
     user_prompt = request.args.get("answer", "")
@@ -146,6 +155,14 @@ def home():
     #     <pre>{run_this(respond_this(user_prompt)["code"])}</pre>
     # """
     response = respond_this(user_prompt)
+    text = response["text"]
+    code = response["code"]
+    output = run_this(response["code"])
+    template = f"""
+        "prev-message" = ["text":{text}, "code":{code}, "output":{output}],
+        
+    """
+    my_list.append(template)
     return f"""
             <h2>Whats odd even?</h2>
             <form>
@@ -153,14 +170,16 @@ def home():
                 <button>ASK CLAUDE</button>
             </form>
             <h1>Claude: {
-                            response["text"]
+                            text
                         }
                         <div><code>
-                            {response["code"]}
+                        {
+                            code
+                        }
                         <code></div>
                         <h2>Code Execution Result:</h2>
                         {
-                            run_this(response["code"])
+                            output
                         } 
                         </h1>
             """
