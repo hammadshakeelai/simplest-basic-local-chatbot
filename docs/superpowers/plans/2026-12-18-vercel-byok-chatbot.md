@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Keep existing files, folder paths, and git commit history intact on `main`; only remove keys and untrack `.env` in a new commit.
-- Never delete, overwrite, or commit the user's local `.env` file (`AQ.Ab8RN6Kx...`) on disk.
+- Never delete, overwrite, or commit the user's local `.env` file on disk.
 - `vercel-app` must contain zero hardcoded API keys and never read `GEMINI_API_KEY` from server environment variables.
 - Execute generated Python exclusively in-browser via Pyodide (`v0.29.5`), never via server-side `exec()`.
 - Render model output and generated code strictly via `.textContent` (no `innerHTML` injection).

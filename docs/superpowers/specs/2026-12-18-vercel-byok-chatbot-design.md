@@ -12,7 +12,7 @@
    - Keep all existing files and folder paths on `main` in place (do not archive or reorganize them).
    - Keep existing git commit history on `main` intact; perform all secret cleanup in a new commit on `main`.
    - Untrack `.env` from git (`git rm --cached .env`) while leaving the user's local `.env` file on disk completely intact and untouched.
-   - Remove all hardcoded Gemini API keys (`AQ.Ab8RN6...`) across tracked `.py` and `.ipynb` files on `main`.
+   - Remove all hardcoded Gemini API keys (`AQ....` tokens) across tracked `.py` and `.ipynb` files on `main`.
 2. **Create a completely separate, clean Flask application on an orphan `vercel-app` branch:**
    - Host zero old learning scripts, notebooks, or committed API keys on `vercel-app`.
    - Support zero-config Python Flask deployment on Vercel (`app.py` + `requirements.txt`) as well as local execution (`python app.py`).

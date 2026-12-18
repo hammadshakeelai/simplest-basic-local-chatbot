@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Python Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <header class="page-header">
+      <div>
+        <h1>Whats up?</h1>
+        <p class="subtitle">Bring your own Gemini API key. Generated Python runs safely inside your browser.</p>
+      </div>
+      <span id="key-status-badge" class="badge badge-muted">No key set</span>
+    </header>
+
+    <section class="card key-card" aria-label="Gemini API configuration">
+      <div class="field-row">
+        <label class="label" for="api-key-input">Gemini API Key</label>
+        <a class="helper-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key in Google AI Studio</a>
+      </div>
+      <div class="input-group">
+        <input
+          id="api-key-input"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Paste your Gemini API key (AQ... or AIza...)"
+        >
+        <button id="toggle-key-btn" type="button" class="btn-secondary">Show</button>
+        <button id="clear-key-btn" type="button" class="btn-secondary">Clear</button>
+      </div>
+
+      <div class="controls-row">
+        <label class="checkbox-label">
+          <input id="remember-key-checkbox" type="checkbox">
+          <span>Remember key in this browser</span>
+        </label>
+
+        <div class="model-picker">
+          <label class="sr-only" for="model-select">Gemini model</label>
+          <select id="model-select">
+            <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="custom">Custom model...</option>
+          </select>
+          <input
+            id="custom-model-input"
+            type="text"
+            placeholder="e.g. gemini-2.5-pro"
+            hidden
+          >
+        </div>
+      </div>
+      <p class="hint">Keys are kept in your browser only and sent per request to Gemini without server storage.</p>
+    </section>
+
+    <form id="chat-form" class="chat-form">
+      <label class="sr-only" for="prompt-input">Ask something</label>
+      <input id="prompt-input" name="answer" placeholder="Ask something or request Python code..." autofocus>
+      <button id="ask-btn" type="submit">Ask Gemini</button>
+    </form>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <section class="response" aria-live="polite">
+      <div class="response-head">
+        <span class="label">Gemini</span>
+        <span id="active-model-badge" class="badge badge-subtle">gemini-3.5-flash-lite</span>
+      </div>
+      <div id="response-text" class="response-text">Enter your Gemini API key above and ask a question.</div>
+    </section>
+
+    <details id="code-details" open>
+      <summary>
+        <span>Code</span>
+        <span class="summary-actions">
+          <button id="copy-code-btn" type="button" class="btn-mini">Copy</button>
+          <button id="rerun-code-btn" type="button" class="btn-mini">Re-run</button>
+        </span>
+      </summary>
+      <pre class="code"><code id="code-block"></code></pre>
+    </details>
+
+    <details id="output-details" open>
+      <summary>
+        <span>Code Execution Result</span>
+        <span id="pyodide-status" class="status-pill">Idle</span>
+      </summary>
+      <pre id="output-block" class="output">No code run yet.</pre>
+    </details>
+
+    <details id="history-details" class="debug">
+      <summary>
+        <span>History (debug)</span>
+        <span class="summary-actions">
+          <button id="clear-history-btn" type="button" class="btn-mini">Clear History</button>
+        </span>
+      </summary>
+      <pre id="history-block">[]</pre>
+    </details>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
