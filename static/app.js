@@ -23,6 +23,8 @@ const askBtn = document.getElementById("ask-btn");
 const errorBanner = document.getElementById("error-banner");
 
 const responseTextEl = document.getElementById("response-text");
+const htmlSandboxWrap = document.getElementById("html-sandbox-wrap");
+const htmlSandboxFrame = document.getElementById("html-sandbox-frame");
 const codeBlockEl = document.getElementById("code-block");
 const outputBlockEl = document.getElementById("output-block");
 const pyodideStatusEl = document.getElementById("pyodide-status");
@@ -34,6 +36,88 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 let pyodidePromise = null;
 let conversationHistory = [];
 let currentCode = "";
+
+function stripHtmlFence(raw) {
+  const trimmed = raw.trim();
+  const fencedMatch = trimmed.match(/^```html\s*([\s\S]*?)\s*```$/i);
+  return fencedMatch ? fencedMatch[1].trim() : raw;
+}
+
+function containsHtmlTags(text) {
+  return /<[a-z!/][^>]*>/i.test(text);
+}
+
+function isInteractiveHtml(text) {
+  return /<(script|style|canvas|html|iframe|form)\b|<!doctype\b|\bon[a-z]+\s*=/i.test(text);
+}
+
+function buildSandboxDocument(rawHtml) {
+  if (/<!doctype\b|<html\b/i.test(rawHtml)) {
+    return rawHtml;
+  }
+  return (
+    "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+    "<style>body{margin:12px;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;}</style>" +
+    "</head><body>" +
+    rawHtml +
+    "</body></html>"
+  );
+}
+
+function sanitizeHtml(rawHtml, extraForbidTags = []) {
+  const options = {
+    ADD_ATTR: ["target", "rel"],
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+  };
+  if (extraForbidTags.length > 0) {
+    options.FORBID_TAGS = extraForbidTags;
+  }
+  return DOMPurify.sanitize(rawHtml, options);
+}
+
+function renderReplyText(rawText) {
+  const cleanedText = stripHtmlFence(rawText || "");
+  if (!cleanedText.trim()) {
+    responseTextEl.classList.remove("is-html");
+    responseTextEl.textContent = "(Empty response)";
+    htmlSandboxWrap.hidden = true;
+    htmlSandboxFrame.srcdoc = "";
+    return;
+  }
+
+  if (isInteractiveHtml(cleanedText)) {
+    if (typeof globalThis.DOMPurify !== "undefined") {
+      const summaryHtml = sanitizeHtml(cleanedText, ["script", "style", "canvas", "iframe", "form"]).trim();
+      responseTextEl.classList.toggle("is-html", Boolean(summaryHtml));
+      if (summaryHtml) {
+        responseTextEl.innerHTML = DOMPurify.sanitize(summaryHtml, { ALLOW_UNKNOWN_PROTOCOLS: false });
+      } else {
+        responseTextEl.textContent = "Interactive HTML rendered below:";
+      }
+    } else {
+      responseTextEl.classList.remove("is-html");
+      responseTextEl.textContent = "Interactive HTML rendered below:";
+    }
+    htmlSandboxFrame.srcdoc = buildSandboxDocument(cleanedText);
+    htmlSandboxWrap.hidden = false;
+    return;
+  }
+
+  htmlSandboxWrap.hidden = true;
+  htmlSandboxFrame.srcdoc = "";
+
+  if (containsHtmlTags(cleanedText) && typeof globalThis.DOMPurify !== "undefined") {
+    responseTextEl.classList.add("is-html");
+    responseTextEl.innerHTML = DOMPurify.sanitize(cleanedText, {
+      ADD_ATTR: ["target", "rel"],
+      ALLOW_UNKNOWN_PROTOCOLS: false,
+    });
+    return;
+  }
+
+  responseTextEl.classList.remove("is-html");
+  responseTextEl.textContent = cleanedText;
+}
 
 function showError(message) {
   if (!message) {
@@ -287,7 +371,7 @@ chatForm.addEventListener("submit", async (event) => {
     const replyCode = typeof data.code === "string" ? data.code : "";
     currentCode = replyCode;
 
-    responseTextEl.textContent = replyText || "(Empty response)";
+    renderReplyText(replyText);
     codeBlockEl.textContent = replyCode || "# No code returned";
     outputBlockEl.textContent = replyCode ? "Running Python in browser..." : "No code provided.";
 

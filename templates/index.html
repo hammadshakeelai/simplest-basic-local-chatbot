@@ -72,6 +72,18 @@
         <span id="active-model-badge" class="badge badge-subtle">gemini-3.5-flash-lite</span>
       </div>
       <div id="response-text" class="response-text">Enter your Gemini API key above and ask a question.</div>
+      <div id="html-sandbox-wrap" class="html-sandbox-wrap" hidden>
+        <div class="html-sandbox-bar">
+          <span class="label">Interactive HTML Preview</span>
+        </div>
+        <iframe
+          id="html-sandbox-frame"
+          class="html-sandbox-frame"
+          sandbox="allow-scripts"
+          referrerpolicy="no-referrer"
+          title="Interactive HTML preview"
+        ></iframe>
+      </div>
     </section>
 
     <details id="code-details" open>
@@ -104,6 +116,7 @@
     </details>
   </main>
 
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
   <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app import app  # noqa: E402
+from app import SYSTEM_PROMPT, app  # noqa: E402
 
 
 @pytest.fixture()
@@ -217,6 +217,14 @@ def test_app_ignores_server_env_gemini_key(client, monkeypatch):
     assert "API key" in res.get_json()["error"]
 
 
+def test_system_prompt_describes_html_and_pyodide_environment():
+    lowered = SYSTEM_PROMPT.lower()
+    assert "html" in lowered
+    assert "<img" in lowered
+    assert "pyodide" in lowered
+    assert '"text"' in SYSTEM_PROMPT and '"code"' in SYSTEM_PROMPT
+
+
 def test_index_renders_required_byok_and_pyodide_controls(client):
     html = client.get("/").get_data(as_text=True)
     for element_id in (
@@ -229,14 +237,22 @@ def test_index_renders_required_byok_and_pyodide_controls(client):
         'id="prompt-input"',
         'id="ask-btn"',
         'id="clear-history-btn"',
+        'id="html-sandbox-frame"',
     ):
         assert element_id in html
+    assert 'sandbox="allow-scripts"' in html
+    assert "allow-same-origin" not in html
+    assert "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" in html
     assert "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js" in html
 
 
-def test_frontend_js_avoids_innerhtml_and_configures_pyodide():
+def test_frontend_js_renders_sanitized_html_and_sandboxed_interactive_html():
     js_src = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
-    assert ".innerHTML" not in js_src
+    assert "DOMPurify.sanitize" in js_src
+    assert "responseTextEl.innerHTML = DOMPurify.sanitize" in js_src
+    assert "codeBlockEl.innerHTML" not in js_src
+    assert "outputBlockEl.innerHTML" not in js_src
+    assert "htmlSandboxFrame.srcdoc" in js_src
     assert ".textContent" in js_src
     assert "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" in js_src
 

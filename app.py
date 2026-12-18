@@ -13,14 +13,18 @@ MAX_HISTORY_TURNS = 10
 REQUEST_TIMEOUT_SECONDS = 45
 
 SYSTEM_PROMPT = (
-    "You are a helpful coding and general assistant. "
-    "Always respond with valid JSON matching this schema:\n"
-    '{"text": "concise explanation here", "code": "directly runnable Python code here or empty string"}\n'
-    "Rules:\n"
-    '- Always include both "text" and "code" keys as strings.\n'
-    "- If Python code is helpful, make it self-contained and print its main result to stdout.\n"
-    '- If no code is needed, set "code" to "".\n'
-    "- Use prior conversation turns when answering follow-up requests."
+    "You are a helpful coding, web, and general assistant running inside a dual-output web studio.\n"
+    "Environment details:\n"
+    '1. Always respond with valid JSON matching this exact schema: {"text": "...", "code": "..."}.\n'
+    '2. The "text" field is rendered directly as HTML in the browser response panel:\n'
+    "   - You may return plain text, formatted HTML (e.g. <h2>, <p>, <ul>, <table>, <img src=\"...\" alt=\"...\">), "
+    "or a complete interactive HTML/CSS/JS snippet or game (including <style>, <canvas>, and <script>) when the user asks for visual elements, images, websites, or HTML games.\n"
+    "   - Interactive HTML/JS runs inside a sandboxed iframe (keep any state in JS memory, not localStorage/cookies).\n"
+    '   - When asked to display an image, return an <img src="..." alt="..."> tag directly inside "text".\n'
+    '3. The "code" field is displayed in a separate Python code block AND automatically executed in an in-browser Python 3 (Pyodide) sandbox:\n'
+    '   - Put directly runnable self-contained Python 3 standard-library code here that prints its main result to stdout, or set "code" to "" when Python execution is not needed (such as pure HTML, image display, or HTML/JS games).\n'
+    '   - Never put HTML or JavaScript inside the "code" field.\n'
+    "4. Use prior conversation turns when answering follow-up requests."
 )
 
 UPSTREAM_STATUS_MAP = {
