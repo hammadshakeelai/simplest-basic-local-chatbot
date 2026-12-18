@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 700" width="1040" height="700" role="img" aria-labelledby="demo-title demo-desc">
+  <title id="demo-title">Animated UI Walkthrough of Gemini Python Studio</title>
+  <desc id="demo-desc">A looping animated walkthrough showing the user entering a Gemini API key, asking a Python question, receiving generated code, and executing it in-browser with Pyodide.</desc>
+
+  <defs>
+    <clipPath id="window-clip">
+      <rect x="16" y="14" width="1008" height="672" rx="18" />
+    </clipPath>
+
+    <clipPath id="key-reveal-clip">
+      <rect class="key-mask-rect" x="70" y="180" width="0" height="36" />
+    </clipPath>
+
+    <clipPath id="prompt-reveal-clip">
+      <rect class="prompt-mask-rect" x="48" y="302" width="0" height="28" />
+    </clipPath>
+
+    <clipPath id="code-reveal-clip">
+      <rect class="code-mask-rect" x="48" y="458" width="920" height="0" />
+    </clipPath>
+
+    <linearGradient id="shimmer-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97757" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#14b8a6" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace; }
+
+    /* 10s synchronized video-like walkthrough loop */
+    @keyframes progressSweep {
+      0% { width: 0px; }
+      95% { width: 1008px; }
+      100% { width: 1008px; }
+    }
+
+    @keyframes keyMaskAnim {
+      0%, 4% { width: 0px; }
+      14%, 95% { width: 320px; }
+      100% { width: 0px; }
+    }
+
+    @keyframes badgeIdleAnim {
+      0%, 13% { opacity: 1; }
+      15%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes badgeActiveAnim {
+      0%, 13% { opacity: 0; }
+      15%, 95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes promptPlaceholderAnim {
+      0%, 17% { opacity: 1; }
+      19%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes promptMaskAnim {
+      0%, 17% { width: 0px; }
+      35%, 95% { width: 660px; }
+      100% { width: 0px; }
+    }
+
+    @keyframes btnPress {
+      0%, 36% { transform: scale(1); }
+      38% { transform: scale(0.95); }
+      40%, 100% { transform: scale(1); }
+    }
+
+    @keyframes btnLabelAsk {
+      0%, 38% { opacity: 1; }
+      40%, 52% { opacity: 0; }
+      54%, 100% { opacity: 1; }
+    }
+
+    @keyframes btnLabelThink {
+      0%, 38% { opacity: 0; }
+      40%, 52% { opacity: 1; }
+      54%, 100% { opacity: 0; }
+    }
+
+    @keyframes replyIdle {
+      0%, 52% { opacity: 1; }
+      54%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes replyLive {
+      0%, 52% { opacity: 0; }
+      54%, 95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes codeIdle {
+      0%, 56% { opacity: 1; }
+      58%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes codeMaskAnim {
+      0%, 56% { height: 0px; }
+      72%, 95% { height: 112px; }
+      100% { height: 0px; }
+    }
+
+    @keyframes pillIdle {
+      0%, 71% { opacity: 1; }
+      73%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes pillRunning {
+      0%, 71% { opacity: 0; }
+      73%, 81% { opacity: 1; }
+      83%, 100% { opacity: 0; }
+    }
+
+    @keyframes pillReady {
+      0%, 81% { opacity: 0; }
+      83%, 95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes outIdle {
+      0%, 81% { opacity: 1; }
+      83%, 95% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes outLive {
+      0%, 81% { opacity: 0; }
+      83%, 95% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes step1Glow {
+      0%, 16% { fill: #d97757; }
+      18%, 100% { fill: #2b3444; }
+    }
+    @keyframes step2Glow {
+      0%, 16% { fill: #2b3444; }
+      18%, 52% { fill: #d97757; }
+      54%, 100% { fill: #2b3444; }
+    }
+    @keyframes step3Glow {
+      0%, 52% { fill: #2b3444; }
+      54%, 72% { fill: #d97757; }
+      74%, 100% { fill: #2b3444; }
+    }
+    @keyframes step4Glow {
+      0%, 72% { fill: #2b3444; }
+      74%, 95% { fill: #14b8a6; }
+      97%, 100% { fill: #2b3444; }
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .progress-bar { animation: progressSweep 10s linear infinite; }
+    .key-mask-rect { animation: keyMaskAnim 10s ease-out infinite; }
+    .badge-idle { animation: badgeIdleAnim 10s linear infinite; }
+    .badge-active { animation: badgeActiveAnim 10s linear infinite; }
+    .prompt-placeholder { animation: promptPlaceholderAnim 10s linear infinite; }
+    .prompt-mask-rect { animation: promptMaskAnim 10s linear infinite; }
+    .ask-btn-wrap { transform-origin: 912px 315px; animation: btnPress 10s ease-in-out infinite; }
+    .btn-label-ask { animation: btnLabelAsk 10s linear infinite; }
+    .btn-label-think { animation: btnLabelThink 10s linear infinite; }
+    .reply-idle { animation: replyIdle 10s linear infinite; }
+    .reply-live { animation: replyLive 10s linear infinite; }
+    .code-idle { animation: codeIdle 10s linear infinite; }
+    .code-mask-rect { animation: codeMaskAnim 10s ease-out infinite; }
+    .pill-idle { animation: pillIdle 10s linear infinite; }
+    .pill-running { animation: pillRunning 10s linear infinite; }
+    .pill-ready { animation: pillReady 10s linear infinite; }
+    .out-idle { animation: outIdle 10s linear infinite; }
+    .out-live { animation: outLive 10s linear infinite; }
+    .step-1 { animation: step1Glow 10s linear infinite; }
+    .step-2 { animation: step2Glow 10s linear infinite; }
+    .step-3 { animation: step3Glow 10s linear infinite; }
+    .step-4 { animation: step4Glow 10s linear infinite; }
+    .caret { animation: caretBlink 0.9s step-end infinite; }
+  </style>
+
+  <!-- Outer subtle backdrop -->
+  <rect width="1040" height="700" rx="22" fill="#0b0e14" />
+
+  <g clip-path="url(#window-clip)">
+    <!-- App surface -->
+    <rect x="16" y="14" width="1008" height="672" fill="#14161a" />
+
+    <!-- Browser top bar -->
+    <rect x="16" y="14" width="1008" height="44" fill="#1b1f27" />
+    <circle cx="42" cy="36" r="6" fill="#ef4444" />
+    <circle cx="62" cy="36" r="6" fill="#f59e0b" />
+    <circle cx="82" cy="36" r="6" fill="#10b981" />
+
+    <rect x="250" y="22" width="520" height="28" rx="8" fill="#11141a" stroke="#2b303a" />
+    <text x="510" y="40" text-anchor="middle" class="mono" font-size="12" fill="#9aa0ab">
+      simplest-basic-local-chatbot.vercel.app
+    </text>
+
+    <rect x="854" y="24" width="146" height="24" rx="12" fill="#231a18" stroke="#d97757" stroke-opacity="0.5" />
+    <circle cx="870" cy="36" r="4" fill="#d97757" />
+    <text x="881" y="40" class="sans" font-size="11" font-weight="700" fill="#f4b199">WEB APP PREVIEW</text>
+
+    <!-- App Header inside page -->
+    <text x="48" y="96" class="sans" font-size="25" font-weight="750" fill="#e6e8ec">Whats up?</text>
+    <text x="48" y="118" class="sans" font-size="13.5" fill="#9aa0ab">
+      Bring your own Gemini API key. Generated Python runs safely inside your browser.
+    </text>
+
+    <!-- Key Status Badge (switches No key set -> Session key active) -->
+    <g class="badge-idle">
+      <rect x="866" y="78" width="126" height="26" rx="13" fill="#1c1f26" stroke="#2b303a" />
+      <text x="929" y="95" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#9aa0ab">No key set</text>
+    </g>
+    <g class="badge-active">
+      <rect x="844" y="78" width="148" height="26" rx="13" fill="#102a29" stroke="#14b8a6" stroke-opacity="0.6" />
+      <text x="918" y="95" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#5eead4">Session key active</text>
+    </g>
+
+    <!-- Card 1: Gemini API Key Card -->
+    <rect x="48" y="138" width="944" height="132" rx="12" fill="#1c1f26" stroke="#2b303a" />
+    <text x="68" y="164" class="sans" font-size="11.5" font-weight="700" fill="#9aa0ab" letter-spacing="0.8">GEMINI API KEY</text>
+    <text x="816" y="164" class="sans" font-size="12" fill="#d97757">Get a key in Google AI Studio</text>
+
+    <!-- Key Input Box -->
+    <rect x="68" y="178" width="760" height="40" rx="10" fill="#14161a" stroke="#2b303a" />
+    <text x="82" y="203" class="sans" font-size="13" fill="#6b7280">Paste your Gemini API key (AQ... or AIza...)</text>
+    <g clip-path="url(#key-reveal-clip)">
+      <rect x="70" y="180" width="420" height="36" rx="8" fill="#14161a" />
+      <text x="82" y="204" class="mono" font-size="15" fill="#e6e8ec" letter-spacing="2">••••••••••••••••••••••••</text>
+    </g>
+
+    <!-- Show & Clear buttons -->
+    <rect x="836" y="178" width="68" height="40" rx="10" fill="#1c1f26" stroke="#2b303a" />
+    <text x="870" y="203" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#e6e8ec">Show</text>
+    <rect x="912" y="178" width="64" height="40" rx="10" fill="#1c1f26" stroke="#2b303a" />
+    <text x="944" y="203" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#e6e8ec">Clear</text>
+
+    <!-- Remember + Model Select Row -->
+    <rect x="68" y="233" width="14" height="14" rx="3" fill="#14161a" stroke="#4b5563" />
+    <text x="90" y="245" class="sans" font-size="12.5" fill="#d1d5db">Remember key in this browser</text>
+    <rect x="782" y="226" width="194" height="32" rx="9" fill="#14161a" stroke="#2b303a" />
+    <text x="796" y="247" class="mono" font-size="12.5" fill="#e6e8ec">gemini-3.5-flash-lite  ▾</text>
+
+    <!-- Card 2: Prompt Input + Ask Gemini Button -->
+    <rect x="48" y="290" width="796" height="46" rx="10" fill="#1c1f26" stroke="#d97757" stroke-opacity="0.7" />
+    <text class="prompt-placeholder sans" x="66" y="318" font-size="14" fill="#6b7280">Ask something or request Python code...</text>
+    <g clip-path="url(#prompt-reveal-clip)">
+      <text x="66" y="318" class="sans" font-size="14.5" fill="#e6e8ec">Print the first 6 Fibonacci numbers in Python</text>
+    </g>
+
+    <g class="ask-btn-wrap">
+      <rect x="854" y="290" width="138" height="46" rx="10" fill="#d97757" />
+      <text class="btn-label-ask sans" x="923" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Ask Gemini</text>
+      <text class="btn-label-think sans" x="923" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Thinking...</text>
+    </g>
+
+    <!-- Card 3: Gemini Text Reply -->
+    <rect x="48" y="350" width="944" height="68" rx="12" fill="#1c1f26" stroke="#2b303a" />
+    <text x="68" y="372" class="sans" font-size="11" font-weight="700" fill="#9aa0ab" letter-spacing="0.8">GEMINI</text>
+    <rect x="822" y="358" width="150" height="22" rx="11" fill="#14161a" stroke="#2b303a" />
+    <text x="897" y="373" text-anchor="middle" class="mono" font-size="11" fill="#9aa0ab">gemini-3.5-flash-lite</text>
+    <text class="reply-idle sans" x="68" y="399" font-size="14" fill="#9aa0ab">Enter your Gemini API key above and ask a question.</text>
+    <text class="reply-live sans" x="68" y="399" font-size="14" fill="#e6e8ec">Here is a self-contained Python script that computes and prints the first 6 Fibonacci numbers.</text>
+
+    <!-- Card 4: Code Block -->
+    <rect x="48" y="428" width="944" height="148" rx="12" fill="#1c1f26" stroke="#2b303a" />
+    <text x="68" y="452" class="sans" font-size="13.5" font-weight="700" fill="#e6e8ec">Code</text>
+    <rect x="844" y="436" width="54" height="22" rx="7" fill="#14161a" stroke="#2b303a" />
+    <text x="871" y="451" text-anchor="middle" class="sans" font-size="11" fill="#9aa0ab">Copy</text>
+    <rect x="904" y="436" width="64" height="22" rx="7" fill="#14161a" stroke="#2b303a" />
+    <text x="936" y="451" text-anchor="middle" class="sans" font-size="11" fill="#9aa0ab">Re-run</text>
+    <rect x="49" y="462" width="942" height="113" rx="0" fill="#0b0d12" />
+
+    <text class="code-idle mono" x="68" y="492" font-size="13" fill="#64748b"># Waiting for Python code from Gemini...</text>
+    <g clip-path="url(#code-reveal-clip)">
+      <text x="68" y="484" class="mono" font-size="12.5" fill="#e2e8f0">a, b = <tspan fill="#fbbf24">0</tspan>, <tspan fill="#fbbf24">1</tspan></text>
+      <text x="68" y="502" class="mono" font-size="12.5" fill="#e2e8f0">fib = []</text>
+      <text x="68" y="520" class="mono" font-size="12.5" fill="#93c5fd">for <tspan fill="#e2e8f0">_ </tspan>in <tspan fill="#5eead4">range</tspan><tspan fill="#e2e8f0">(</tspan><tspan fill="#fbbf24">6</tspan><tspan fill="#e2e8f0">):</tspan></text>
+      <text x="98" y="538" class="mono" font-size="12.5" fill="#e2e8f0">fib.append(a); a, b = b, a + b</text>
+      <text x="68" y="556" class="mono" font-size="12.5" fill="#5eead4">print<tspan fill="#e2e8f0">(</tspan><tspan fill="#a7f3d0">"Fibonacci:"</tspan><tspan fill="#e2e8f0">, fib)</tspan></text>
+    </g>
+
+    <!-- Card 5: Code Execution Result (Pyodide) -->
+    <rect x="48" y="586" width="944" height="68" rx="12" fill="#1c1f26" stroke="#2b303a" />
+    <text x="68" y="610" class="sans" font-size="13.5" font-weight="700" fill="#e6e8ec">Code Execution Result</text>
+
+    <g class="pill-idle">
+      <rect x="910" y="594" width="62" height="22" rx="11" fill="#14161a" stroke="#2b303a" />
+      <text x="941" y="609" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#9aa0ab">Idle</text>
+    </g>
+    <g class="pill-running">
+      <rect x="884" y="594" width="88" height="22" rx="11" fill="#2d1d17" stroke="#d97757" stroke-opacity="0.7" />
+      <text x="928" y="609" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#f4b199">Running...</text>
+    </g>
+    <g class="pill-ready">
+      <rect x="902" y="594" width="70" height="22" rx="11" fill="#102a29" stroke="#14b8a6" stroke-opacity="0.7" />
+      <text x="937" y="609" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#5eead4">Ready</text>
+    </g>
+
+    <text class="out-idle mono" x="68" y="638" font-size="13" fill="#6b7280">No code run yet.</text>
+    <text class="out-live mono" x="68" y="638" font-size="13.5" fill="#5eead4">Fibonacci: [0, 1, 1, 2, 3, 5]</text>
+
+    <!-- Bottom Video Player Step Strip + Progress Line -->
+    <rect x="16" y="660" width="1008" height="26" fill="#101318" />
+    <circle class="step-1" cx="70" cy="673" r="4" />
+    <text x="82" y="677" class="sans" font-size="11" fill="#9aa0ab">1. Paste Key</text>
+
+    <circle class="step-2" cx="270" cy="673" r="4" />
+    <text x="282" y="677" class="sans" font-size="11" fill="#9aa0ab">2. Ask Prompt</text>
+
+    <circle class="step-3" cx="500" cy="673" r="4" />
+    <text x="512" y="677" class="sans" font-size="11" fill="#9aa0ab">3. Gemini JSON + Code</text>
+
+    <circle class="step-4" cx="760" cy="673" r="4" />
+    <text x="772" y="677" class="sans" font-size="11" fill="#9aa0ab">4. Pyodide Browser Run</text>
+
+    <rect x="16" y="683" width="1008" height="3" fill="#232833" />
+    <rect class="progress-bar" x="16" y="683" width="0" height="3" fill="url(#shimmer-grad)" />
+  </g>
+
+  <rect x="16.75" y="14.75" width="1006.5" height="670.5" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" />
+</svg>
