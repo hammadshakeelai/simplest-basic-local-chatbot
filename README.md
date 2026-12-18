@@ -2,22 +2,28 @@
   <img src="./assets/banner.svg" alt="Gemini Python Studio — Built from scratch by human, AI beautified" width="100%" />
 </p>
 
+<p align="center">
+  <a href="https://gemini-python-studio.vercel.app"><strong>🚀 Try the Live Web App on Vercel (gemini-python-studio.vercel.app)</strong></a>
+</p>
+
 # simplest-basic-local-chatbot
 
-> **Origin Story:** This project was **written from scratch by a human** while learning Python and Flask step by step (`first-flask.py` → `bismillah flask button.py` → `odd even flasjk.py` → `version-10.py` → `v13.py`), and later went through **AI beautification and security hardening** to become a clean, zero-key Bring-Your-Own-Key (BYOK) web application ready for Vercel.
+> **Origin Story:** This project was **written from scratch by a human** while learning Python and Flask step by step (`first-flask.py` → `bismillah flask button.py` → `odd even flasjk.py` → `version-10.py` → `v13.py`), and later went through **AI beautification and security hardening** to become a clean, zero-key Bring-Your-Own-Key (BYOK) web application deployed on **[Vercel](https://gemini-python-studio.vercel.app)**.
 
 ## Interactive Web App Walkthrough
 
 <p align="center">
-  <img src="./assets/demo.svg" alt="Animated walkthrough showing Gemini API key entry, prompt submission, generated Python code, and in-browser Pyodide execution" width="100%" />
+  <a href="https://gemini-python-studio.vercel.app">
+    <img src="./assets/demo.svg" alt="Animated walkthrough showing Gemini API key entry, prompt submission, generated Python code, and in-browser Pyodide execution" width="100%" />
+  </a>
 </p>
 
 ## Repository Branches
 
-| Branch | Purpose |
-| :--- | :--- |
-| **`main`** *(this branch)* | Original hand-written Flask learning progression, prototypes, and notebooks (all hardcoded API keys scrubbed). |
-| **[`vercel-app`](https://github.com/hammadshakeelai/simplest-basic-local-chatbot/tree/vercel-app)** | Clean, standalone Flask app (`app.py`) refactored with AI beautification for **Vercel** — visitors paste their own Gemini API key (`AQ...` or `AIza...`) in the UI, and generated Python runs safely inside the browser via **Pyodide**. |
+| Branch | Purpose | Live Link |
+| :--- | :--- | :--- |
+| **`main`** *(this branch)* | Original hand-written Flask learning progression, prototypes, and notebooks (all hardcoded API keys scrubbed). | — |
+| **[`vercel-app`](https://github.com/hammadshakeelai/simplest-basic-local-chatbot/tree/vercel-app)** | Clean, standalone Flask app (`app.py`) refactored with AI beautification for **Vercel** — visitors paste their own Gemini API key (`AQ...` or `AIza...`) in the UI, and generated Python runs safely inside the browser via **Pyodide**. | **[gemini-python-studio.vercel.app](https://gemini-python-studio.vercel.app)** |
 
 ## Key Features (`vercel-app` Web App)
 
