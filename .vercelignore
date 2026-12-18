@@ -1,5 +1,6 @@
 tests/
 docs/
+assets/
 .env
 .env.*
 .pytest_cache/

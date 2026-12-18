@@ -1,13 +1,24 @@
+<p align="center">
+  <img src="./assets/banner.svg" alt="Gemini Python Studio — Built from scratch by human, AI beautified" width="100%" />
+</p>
+
 # Gemini Python Studio (BYOK Flask + Pyodide)
 
-A clean, stateless Flask chatbot built for **Vercel** where visitors bring their own **Gemini API key** (`AQ...` or `AIza...`). Gemini returns explanatory text plus runnable Python code, and the code executes safely inside the visitor's browser via **Pyodide** (never via server-side `exec()`).
+> **Origin Story:** Built **from scratch by a human** across the Flask learning prototypes on [`main`](https://github.com/hammadshakeelai/simplest-basic-local-chatbot/tree/main) (`first-flask.py` → `v13.py`), and then **beautified and refactored with AI** into this clean, standalone Vercel deployment.
+
+## Live App Preview
+
+<p align="center">
+  <img src="./assets/demo.svg" alt="Animated walkthrough showing Gemini API key entry, prompt submission, generated Python code, and in-browser Pyodide execution" width="100%" />
+</p>
 
 ## Features
 
-- **Zero server-side API keys:** No keys are stored in the repository or server environment.
-- **Browser-local key control:** Paste your Gemini API key in the UI (`sessionStorage` by default, or opt into `localStorage` with *Remember key in this browser*), show/hide, or clear anytime.
-- **Model selection:** Defaults to `gemini-3.5-flash-lite` with quick selection for `gemini-2.5-flash`, `gemini-2.5-flash-lite`, or any custom model ID.
-- **Safe in-browser Python execution:** Runs generated Python snippets in WebAssembly using Pyodide (`v0.29.5`) with `stdout`/`stderr` capture and `result` fallback.
+- **Written by Human, Beautified by AI:** Keeps the core `v13.py` idea — prompt Gemini for an explanation + runnable Python code and inspect the result & history — upgraded into a polished, responsive UI.
+- **Zero Server-Side API Keys:** No keys are stored in the repository or server environment.
+- **Browser-Local Key Control:** Paste your Gemini API key (`AQ...` or `AIza...`) in the UI (`sessionStorage` by default, or opt into `localStorage` with *Remember key in this browser*), show/hide, or clear anytime.
+- **Model Selection:** Defaults to `gemini-3.5-flash-lite` with quick selection for `gemini-2.5-flash`, `gemini-2.5-flash-lite`, or any custom model ID.
+- **Safe In-Browser Python Execution:** Runs generated Python snippets in WebAssembly using Pyodide (`v0.29.5`) with `stdout`/`stderr` capture and `result` fallback instead of running `exec()` on the server.
 
 ## Run Locally
 
@@ -22,7 +33,7 @@ Open `http://127.0.0.1:5000`, paste your Gemini API key from [Google AI Studio](
 
 1. Import this repository in Vercel (`hammadshakeelai/simplest-basic-local-chatbot`).
 2. Set the **Production Branch** to `vercel-app`.
-3. Deploy — Vercel automatically detects `app.py` and `requirements.txt` with zero extra configuration.
+3. Click **Deploy** — Vercel automatically detects `app.py` and `requirements.txt` with zero extra configuration.
 
 ## Run Tests
 
