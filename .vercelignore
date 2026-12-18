@@ -1,6 +1,7 @@
 tests/
 docs/
 assets/
+.vercel/
 .env
 .env.*
 .pytest_cache/

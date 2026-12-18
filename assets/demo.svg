@@ -204,7 +204,7 @@
 
     <rect x="250" y="22" width="520" height="28" rx="8" fill="#11141a" stroke="#2b303a" />
     <text x="510" y="40" text-anchor="middle" class="mono" font-size="12" fill="#9aa0ab">
-      simplest-basic-local-chatbot.vercel.app
+      gemini-python-studio.vercel.app
     </text>
 
     <rect x="854" y="24" width="146" height="24" rx="12" fill="#231a18" stroke="#d97757" stroke-opacity="0.5" />

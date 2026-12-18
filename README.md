@@ -2,14 +2,20 @@
   <img src="./assets/banner.svg" alt="Gemini Python Studio — Built from scratch by human, AI beautified" width="100%" />
 </p>
 
+<p align="center">
+  <a href="https://gemini-python-studio.vercel.app"><strong>🚀 Launch Live App: gemini-python-studio.vercel.app</strong></a>
+</p>
+
 # Gemini Python Studio (BYOK Flask + Pyodide)
 
-> **Origin Story:** Built **from scratch by a human** across the Flask learning prototypes on [`main`](https://github.com/hammadshakeelai/simplest-basic-local-chatbot/tree/main) (`first-flask.py` → `v13.py`), and then **beautified and refactored with AI** into this clean, standalone Vercel deployment.
+> **Origin Story:** Built **from scratch by a human** across the Flask learning prototypes on [`main`](https://github.com/hammadshakeelai/simplest-basic-local-chatbot/tree/main) (`first-flask.py` → `v13.py`), and then **beautified and refactored with AI** into this clean, standalone deployment live at **[gemini-python-studio.vercel.app](https://gemini-python-studio.vercel.app)**.
 
 ## Live App Preview
 
 <p align="center">
-  <img src="./assets/demo.svg" alt="Animated walkthrough showing Gemini API key entry, prompt submission, generated Python code, and in-browser Pyodide execution" width="100%" />
+  <a href="https://gemini-python-studio.vercel.app">
+    <img src="./assets/demo.svg" alt="Animated walkthrough showing Gemini API key entry, prompt submission, generated Python code, and in-browser Pyodide execution" width="100%" />
+  </a>
 </p>
 
 ## Features
@@ -29,11 +35,14 @@ python app.py
 
 Open `http://127.0.0.1:5000`, paste your Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), and ask a question.
 
-## Deploy on Vercel
+## Live Deployment (Vercel)
 
+Live URL: **[https://gemini-python-studio.vercel.app](https://gemini-python-studio.vercel.app)**
+
+To deploy your own copy:
 1. Import this repository in Vercel (`hammadshakeelai/simplest-basic-local-chatbot`).
 2. Set the **Production Branch** to `vercel-app`.
-3. Click **Deploy** — Vercel automatically detects `app.py` and `requirements.txt` with zero extra configuration.
+3. Click **Deploy** — Vercel uses `vercel.json` (`"framework": "flask"`), `app.py`, and `requirements.txt` automatically.
 
 ## Run Tests
 
