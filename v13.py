@@ -5,9 +5,9 @@ import sys
 import io
 import os
 from dotenv import load_dotenv
+
 # # 1. Load variables from .env into the environment
 load_dotenv()
-
 # # 2. Fetch the API key
 API_KEY = os.getenv("GEMINI_API_KEY")
 
