@@ -32,14 +32,22 @@ def ask_model(system_prompt, user_prompt="return some text and some python code,
     response.raise_for_status()
     return response.json()["choices"][0]["message"]["content"]
 
-system_prompt = """return output as JSON:
-{   
-    "text": "text here",
-    "code": "code here"
+system_prompt = """Return ONLY valid JSON with exactly two string keys:
+{
+    "text": "user-facing response",
+    "code": "Python code"
 }
-make sure a key of "code" and "text" both do exist in the output JSON, make the python code directly runable, if user prompt is empty print hello world
-do read history and connect dots if possible and do read prev history full, if history exist this mean current message is a follow up message, if history is empty this mean current message is a new message, do not make any assumptions, do not make any guesses, do not hallucinate, do not make up any code or text, do not make up any facts, do not make up any information, do not make up any details, do not make up any context, do not make up any story, do not make up any narrative, do not make up any plot, do not make up any characters, do not make up any events, do not make up any situations, do not make up any scenarios, do not make up any settings, do not make up any locations, do not make up any places, do not make up any names, do not make up any dates, do not make up any times, do not make up any durations, do not make up any frequencies, do not make up any quantities, do not make up any measurements, do not make up any units, do not make up any currencies, do not make up any prices, do not make up any costs, do not make up any values, do not make up any amounts
-do not make up any statistics, do not make up any data, do not make up any numbers, do not make up any figures, do not make up any percentages, do not make up any ratios, do not make up any proportions, do not make up any probabilities, do not make up any likelihoods, do not make up any chances, do not make up any odds, do not make up any risks, do not make up any hazards, do not make up any dangers, do not make up any threats, do not make up any vulnerabilities, do not make up any weaknesses, do not make up any strengths, do not make up any advantages, do not make up any benefits, do not make up any opportunities, do not make up any challenges, do not make up any obstacles, do not make up any barriers, do not make up any limitations, do not make up any constraints"""
+
+Rules:
+1. Always include both keys.
+2. Put explanations and responses in "text".
+3. Put complete, runnable Python code in "code" when requested; otherwise use an empty string.
+4. Use conversation history to understand follow-up messages.
+5. Never invent facts or pretend to know missing information.
+6. IMPORTANT: When the user requests HTML or an HTML game, put the COMPLETE HTML source inside a single <textarea> element in the "text" field. The HTML must be displayed as editable source code, not placed in the "code" field.
+7. Escape any literal </textarea> inside the HTML source as &lt;/textarea&gt; to prevent prematurely closing the textarea.
+8. If the user prompt is empty, put print("Hello, world!") in "code".
+9. Return valid JSON only. Escape newlines, quotes, and special characters correctly. Never use Markdown code fences."""
 history = ""
 def respond_this(user_prompt,history):
     user_prompt = f"user prompt: {user_prompt}, history: {history}"
