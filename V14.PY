@@ -18,15 +18,15 @@ MODEL = "nvidia/nemotron-3-nano-4b"
 def ask_model(system_prompt, user_prompt="return some text and some python code, both must", temperature=0.2):
     headers = {
         "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
     }
     payload = {
         "model": MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
+            {"role": "user", "content": user_prompt}
         ],
-        "temperature": temperature,
+        "temperature": temperature
     }
     response = requests.post(API_URL, headers=headers, json=payload, timeout=1200)  # changed: slightly higher timeout
     response.raise_for_status()
