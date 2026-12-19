@@ -32,22 +32,10 @@ def ask_model(system_prompt, user_prompt="return some text and some python code,
     response.raise_for_status()
     return response.json()["choices"][0]["message"]["content"]
 
-system_prompt = """Return ONLY valid JSON with exactly two string keys:
-{
-    "text": "user-facing response",
-    "code": "Python code"
-}
-
-Rules:
-1. Always include both keys.
-2. Put explanations and responses in "text".
-3. Put complete, runnable Python code in "code" when requested; otherwise use an empty string.
-4. Use conversation history to understand follow-up messages.
-5. Never invent facts or pretend to know missing information.
-6. IMPORTANT: When the user requests HTML or an HTML game, put the COMPLETE HTML source inside a single <textarea> element in the "text" field. The HTML must be displayed as editable source code, not placed in the "code" field.
-7. Escape any literal </textarea> inside the HTML source as &lt;/textarea&gt; to prevent prematurely closing the textarea.
-8. If the user prompt is empty, put print("Hello, world!") in "code".
-9. Return valid JSON only. Escape newlines, quotes, and special characters correctly. Never use Markdown code fences."""
+system_prompt = """Return ONLY valid JSON (no markdown fences) with two string keys: "text" and "code".
+- "text": Reply to the user. When HTML or an HTML game is requested, put the complete HTML inside here "text" nicely and set "code" to "".
+- "code": Complete, runnable Python code (using print()) when Python is requested; if the user prompt is empty, use print("Hello, world!"); otherwise "".
+- Use conversation history for follow-ups. Never invent facts."""
 history = ""
 def respond_this(user_prompt,history):
     user_prompt = f"user prompt: {user_prompt}, history: {history}"
@@ -105,6 +93,10 @@ STYLE = """
 
   .response { background:var(--card); border:1px solid var(--border);
               border-radius:12px; padding:16px 18px; margin-bottom:16px; overflow-x:auto; }
+  .response textarea { width:100%; min-height:260px; padding:12px; margin-top:8px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size:.85rem;
+    background:var(--code-bg); color:var(--code-text); border:1px solid var(--border);
+    border-radius:8px; resize:vertical; }
   .label { font-size:.75rem; text-transform:uppercase; letter-spacing:.06em;
            color:var(--muted); margin-bottom:6px; }
 
@@ -171,6 +163,7 @@ def home():
                 </details>
             </div>
             """
-app.run(debug=True, use_reloader=False)           # CHANGED: single call, no reloader
+if __name__ == "__main__":
+    app.run(debug=True, use_reloader=False)           # CHANGED: single call, no reloader
 
 
