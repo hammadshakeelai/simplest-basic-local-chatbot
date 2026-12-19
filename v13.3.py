@@ -1,4 +1,5 @@
 import html
+import re
 from flask import Flask, request
 import requests, json
 import sys
@@ -12,61 +13,130 @@ load_dotenv()
 API_KEY = "lm-studio"
 
 API_URL = "http://localhost:1234/v1/chat/completions"
-MODEL = "llama3.2-1b-uncensored"
-def ask_model(system_prompt, user_prompt="return some text and some python code, both must", temperature=0.2):
+MODEL = "nvidia/nemotron-3-nano-4b"
+
+RESPONSE_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "chat_response",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "code": {"type": "string"},
+            },
+            "required": ["text", "code"],
+            "additionalProperties": False,
+        },
+    },
+}
+
+
+def ask_model(system_prompt, user_prompt="", temperature=0.2, messages=None):
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
-    payload = {
-        "model": MODEL,
-        "messages": [
+    if messages is None:
+        messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
-        ],
+        ]
+    payload = {
+        "model": MODEL,
+        "messages": messages,
         "temperature": temperature,
-        "response_format": {"type": "json_object"}  # ADD THIS
+        "max_tokens": 1500,
+        "response_format": RESPONSE_SCHEMA
     }
     response = requests.post(
-        API_URL,headers=headers,json=payload,timeout=120
+        API_URL, headers=headers, json=payload, timeout=120
     )
     response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"]
+    msg = response.json()["choices"][0]["message"]
+    return msg.get("content") or msg.get("reasoning_content") or ""
 
-system_prompt = """You are a helpful Python programming assistant.
 
-Return ONLY valid JSON with exactly these two keys:
+system_prompt = """Return ONLY valid JSON (no markdown fences) with two string keys: "text" and "code".
+- "text": Reply to the user. When HTML or an HTML game is requested, put the complete HTML inside <textarea>...</textarea> here (escape any inner </textarea> as &lt;/textarea&gt;) and set "code" to "".
+- "code": Complete, runnable Python code (using print()) when Python is requested; if the user prompt is empty, use print("Hello, world!"); otherwise "".
+- Use conversation history for follow-ups. Never invent facts."""
 
-{
-    "text": "Your explanation here",
-    "code": "Your Python code here"
-}
-
-Rules:
-- Always include both keys.
-- Both values must be strings.
-- Escape newlines and quotation marks correctly.
-- Do not include Markdown code fences around JSON.
-- If the user asks a follow-up, use the supplied conversation history.
-- If there is no history, treat it as a new conversation.
-- If no code is needed, return an empty string for code.
-- If user prompt is empty, return hello world.
-- Never invent facts or pretend to know unavailable information.
-"""
 history = ""
 my_list = []
-def respond_this(user_prompt, history):
-    user_prompt = f"""user prompt: {user_prompt}, previous conversation history:{history}"""
-    response_ = ask_model(
-                            system_prompt,
-                            user_prompt
-                        )
-    cleaned_response = response_.strip().replace("```json", "").replace("```", "").strip()
-    print("RAW MODEL RESPONSE:", repr(cleaned_response))
-    
-    json_response = json.loads(cleaned_response)
 
-    return json_response
+
+def _wrap_html_in_textarea(raw_html):
+    """Wrap raw HTML in a <textarea> while escaping any closing </textarea> tags."""
+    safe_html = re.sub(r"</textarea>", "&lt;/textarea&gt;", raw_html, flags=re.IGNORECASE)
+    return f"<textarea>{safe_html}</textarea>"
+
+
+def normalize_response(data):
+    """Ensure valid string fields and keep HTML displayed inside <textarea>."""
+    text = str(data.get("text", "") or "")
+    code = str(data.get("code", "") or "")
+
+    code_stripped = code.strip()
+    if code_stripped.startswith("```"):
+        lines = code_stripped.splitlines()
+        if len(lines) >= 2 and lines[-1].strip() == "```":
+            code = "\n".join(lines[1:-1]).strip()
+
+    if re.search(r"<!doctype\s+html|<html\b", code, re.IGNORECASE):
+        html_block = _wrap_html_in_textarea(code)
+        text = f"{text}\n{html_block}".strip() if text else html_block
+        code = ""
+    elif "<textarea" in text.lower() and "</textarea>" not in text.lower():
+        text = f"{text}</textarea>"
+    elif "<textarea" not in text.lower() and re.search(r"<!doctype\s+html|<html\b", text, re.IGNORECASE):
+        match = re.search(r"(<!doctype\s+html|<html\b).*", text, re.IGNORECASE | re.DOTALL)
+        prefix = text[:match.start()].strip()
+        html_block = _wrap_html_in_textarea(match.group(0).strip())
+        text = f"{prefix}\n{html_block}".strip() if prefix else html_block
+
+    return {"text": text, "code": code}
+
+
+def _extract_json(raw_text):
+    """Parse JSON even if wrapped in code fences or extra surrounding text."""
+    cleaned = raw_text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        start, end = cleaned.find("{"), cleaned.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(cleaned[start:end + 1])
+        raise
+
+
+def respond_this(user_prompt, history):
+    messages = [{"role": "system", "content": system_prompt}]
+    if isinstance(history, list):
+        for turn in history[-6:]:
+            messages.append({"role": "user", "content": turn.get("user") or "(empty)"})
+            messages.append({
+                "role": "assistant",
+                "content": json.dumps({"text": turn.get("text", ""), "code": turn.get("code", "")}),
+            })
+    elif history:
+        messages.append({"role": "user", "content": f"Conversation history:\n{history}"})
+        messages.append({"role": "assistant", "content": '{"text": "Understood.", "code": ""}'})
+
+    current_prompt = user_prompt if user_prompt.strip() else "(empty prompt)"
+    messages.append({"role": "user", "content": current_prompt})
+
+    response_ = ask_model(system_prompt, messages=messages)
+    print("RAW MODEL RESPONSE:", repr(response_))
+    return normalize_response(_extract_json(response_))
 def run_this(code):
     if not code:
         return "No code provided."
@@ -123,6 +193,11 @@ STYLE = """
   .response { background:var(--card); border:1px solid var(--border);
               border-radius:12px; padding:16px 18px; margin-bottom:16px; overflow-x:auto; }
 
+  .response textarea { width:100%; min-height:260px; padding:12px; margin-top:8px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size:.85rem;
+    background:var(--code-bg); color:var(--code-text); border:1px solid var(--border);
+    border-radius:8px; resize:vertical; }
+
   .label { font-size:.75rem; text-transform:uppercase; letter-spacing:.06em;
            color:var(--muted); margin-bottom:6px; }
 
@@ -157,18 +232,17 @@ num = 1
 def home():
     global num
     user_prompt = request.args.get("answer", "")
-    # CHANGED: Convert history list into JSON instead of joining dictionaries.
-    conversation_history = json.dumps(my_list,ensure_ascii=False,indent=2)
     try:
         response = respond_this(
             user_prompt,
-            conversation_history
+            my_list
         )
         text = response["text"]
         code = response["code"]
         output = run_this(code)
     except requests.RequestException as e:
-        return f"LM Studio connection error: {html.escape(str(e))}", 500
+        error_detail = e.response.text if e.response is not None else str(e)
+        return f"LM Studio connection error: {html.escape(error_detail)}", 500
     except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
         return f"Model response error: {html.escape(str(e))}", 500
 
@@ -202,14 +276,14 @@ def home():
                         autofocus
                     >
 
-                    <button>ASK LLAMA</button>
+                    <button>ASK MODEL</button>
                 </form>
 
                 <div class="response">
 
-                    <div class="label">Llama 3.2 1B</div>
+                    <div class="label">{html.escape(MODEL)}</div>
 
-                    {html.escape(text)}
+                    {text}
 
                 </div>
 
@@ -243,4 +317,6 @@ def home():
         </html>
         """
 
-app.run(debug=True,use_reloader=False)
+
+if __name__ == "__main__":
+    app.run(debug=True,use_reloader=False)
