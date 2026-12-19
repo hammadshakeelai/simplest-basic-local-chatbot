@@ -7,8 +7,8 @@
 </p>
 
 # simplest-basic-local-chatbot
-
-> **Origin Story:** This project was **written from scratch by a human** while learning Python and Flask step by step (`first-flask.py` → `bismillah flask button.py` → `odd even flasjk.py` → `version-10.py` → `v13.py`), and later went through **AI beautification and security hardening** to become a clean, zero-key Bring-Your-Own-Key (BYOK) web application deployed on **[Vercel](https://gemini-python-studio.vercel.app)**.
+# V14.py is Final version that utilizes local model on strong shoulders of work done until V13.py
+> **Origin Story:** This project was **written from scratch by a human** while learning Python and Flask step by step (`first-flask.py` → `bismillah flask button.py` → `odd even flasjk.py` → `version-10.py` → `v13.py` → ` v14.py`) many testing ones also come between these iterations, and later went through **AI beautification and security hardening** to become a clean, zero-key Bring-Your-Own-Key (BYOK) web application deployed on **[Vercel](https://gemini-python-studio.vercel.app)**.
 
 ## Interactive Web App Walkthrough
 
