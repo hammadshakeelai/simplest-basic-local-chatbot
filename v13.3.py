@@ -1,13 +1,10 @@
-
 import html
 from flask import Flask, request
 import requests, json
 import sys
 import io
 import os
-
 from dotenv import load_dotenv
-
 # 1. Load environment variables
 load_dotenv()
 
@@ -15,47 +12,26 @@ load_dotenv()
 API_KEY = "lm-studio"
 
 API_URL = "http://localhost:1234/v1/chat/completions"
-
-# Make sure this matches the model ID shown by:
-# http://localhost:1234/v1/models
 MODEL = "llama3.2-1b-uncensored"
-
-
-# =========================================================
-# ASK MODEL
-# =========================================================
-
 def ask_model(system_prompt, user_prompt="return some text and some python code, both must", temperature=0.2):
-
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
-
     payload = {
         "model": MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
-        "temperature": temperature
+        "temperature": temperature,
+        "response_format": {"type": "json_object"}  # ADD THIS
     }
-
     response = requests.post(
-        API_URL,
-        headers=headers,
-        json=payload,
-        timeout=120
+        API_URL,headers=headers,json=payload,timeout=120
     )
-
     response.raise_for_status()
-
     return response.json()["choices"][0]["message"]["content"]
-
-
-# =========================================================
-# SYSTEM PROMPT
-# =========================================================
 
 system_prompt = """You are a helpful Python programming assistant.
 
@@ -77,87 +53,42 @@ Rules:
 - If user prompt is empty, return hello world.
 - Never invent facts or pretend to know unavailable information.
 """
-
-
-# =========================================================
-# CONVERSATION HISTORY
-# =========================================================
-
 history = ""
 my_list = []
-
-
 def respond_this(user_prompt, history):
-
-    user_prompt = f"""
-    user prompt: {user_prompt}
-
-    previous conversation history:
-    {history}
-    """
-
+    user_prompt = f"""user prompt: {user_prompt}, previous conversation history:{history}"""
     response_ = ask_model(
-        system_prompt,
-        user_prompt
-    )
-
-    cleaned_response = (
-        response_
-        .strip()
-        .removeprefix("```json")
-        .removesuffix("```")
-        .strip()
-    )
-
+                            system_prompt,
+                            user_prompt
+                        )
+    cleaned_response = response_.strip().replace("```json", "").replace("```", "").strip()
+    print("RAW MODEL RESPONSE:", repr(cleaned_response))
+    
     json_response = json.loads(cleaned_response)
 
     return json_response
-
-
-# =========================================================
-# RUN PYTHON CODE
-# =========================================================
-
 def run_this(code):
-
     if not code:
         return "No code provided."
-
+    
     old_stdout = sys.stdout
     new_stdout = io.StringIO()
-
     sys.stdout = new_stdout
-
     exec_globals = {}
-
+    
     try:
-
         exec(code, exec_globals)
-
         output = new_stdout.getvalue()
-
         # Fallback to result variable
         if not output and 'result' in exec_globals:
             output = str(exec_globals['result'])
-
         elif not output:
             output = "Code executed successfully with no output."
-
         return output
-
     except Exception as e:
-
         return f"Error executing code: {e}"
-
     finally:
-
         sys.stdout = old_stdout
-
-
-# =========================================================
-# HTML AND CSS
-# =========================================================
-
 STYLE = """
 <style>
   :root { --bg:#f5f6f8; --card:#fff; --text:#1f2430; --muted:#6b7280;
@@ -220,61 +151,29 @@ STYLE = """
 
 </style>
 """
-
-
-# =========================================================
-# FLASK APP
-# =========================================================
-
 app = Flask(__name__)
-
 num = 1
-
-
 @app.route("/")
 def home():
-
     global num
-
     user_prompt = request.args.get("answer", "")
-
     # CHANGED: Convert history list into JSON instead of joining dictionaries.
-    conversation_history = json.dumps(
-        my_list,
-        ensure_ascii=False,
-        indent=2
-    )
-
+    conversation_history = json.dumps(my_list,ensure_ascii=False,indent=2)
     try:
-
         response = respond_this(
             user_prompt,
             conversation_history
         )
-
         text = response["text"]
         code = response["code"]
-
         output = run_this(code)
-
     except requests.RequestException as e:
-
         return f"LM Studio connection error: {html.escape(str(e))}", 500
-
     except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
-
         return f"Model response error: {html.escape(str(e))}", 500
 
-    # Store conversation history
-    my_list.append({
-        "user": user_prompt,
-        "text": text,
-        "code": code,
-        "output": output
-    })
-
+    my_list.append({"user": user_prompt,"text": text,"code": code,"output": output})
     num += 1
-
     return f"""
         <!DOCTYPE html>
         <html lang="en">
@@ -344,12 +243,4 @@ def home():
         </html>
         """
 
-
-# =========================================================
-# START SERVER
-# =========================================================
-
-app.run(
-    debug=True,
-    use_reloader=False
-)
+app.run(debug=True,use_reloader=False)
